@@ -5,18 +5,15 @@
 <package format="2">
   <name>laser_geometry</name>
   <version>3.0.2</version>
-  <description>
-    This package contains a class for converting from a 2D laser scan as defined by
-    sensor_msgs/LaserScan into a point cloud as defined by sensor_msgs/PointCloud
-    or sensor_msgs/PointCloud2. In particular, it contains functionality to account
-    for the skew resulting from moving robots or tilting laser scanners.
-  </description>
+  <description>Converts a sensor_msgs/LaserScan into a sensor_msgs/PointCloud2, accounting for the skew of moving robots or tilting laser scanners.</description>
 
   <maintainer email="dharini@openrobotics.org">Dharini Dutia</maintainer>
 
   <license>BSD</license>
 
-  <url type="website">http://github.com/ros-perception/laser_geometry</url>
+  <url type="website">https://docs.ros.org/en/rolling/p/laser_geometry/</url>
+  <url type="repository">https://github.com/ros-perception/laser_geometry</url>
+  <url type="bugtracker">https://github.com/ros-perception/laser_geometry/issues</url>
 
   <author email="dave.hershberger@sri.com">Dave Hershberger</author>
   <author email="mabel@openrobotics.org">Mabel Zhang</author>
@@ -56,5 +53,6 @@
 
   <export>
     <build_type>ament_cmake</build_type>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
   </export>
 </package>
