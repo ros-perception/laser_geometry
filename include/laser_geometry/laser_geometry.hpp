@@ -58,12 +58,12 @@ namespace channel_option
 enum ChannelOption
 {
   None = 0x00,            //!< Enable no channels
-  Intensity = 0x01,       //!< Enable "intensities" channel
+  Intensity = 0x01,       //!< Enable "intensity" channel
   Index     = 0x02,       //!< Enable "index" channel
   Distance  = 0x04,       //!< Enable "distances" channel
   Timestamp = 0x08,       //!< Enable "stamps" channel
   Viewpoint = 0x10,       //!< Enable "viewpoint" channel
-  Default   = (Intensity | Index)       //!< Enable "intensities" and "index" channels
+  Default   = (Intensity | Index)       //!< Enable "intensity" and "index" channels
 };
 }  // namespace channel_option
 
@@ -79,15 +79,16 @@ enum ChannelOption
  *
  * If it is important to preserve a mapping between the index of
  * range values and points in the cloud, the recommended approach is
- * to pre-filter your laser_scan message to meet the requiremnt that all
+ * to pre-filter your laser_scan message to meet the requirement that all
  * ranges are between min and max_range.
  *
  * The generated PointClouds have a number of channels which can be enabled
  * through the use of ChannelOption.
- * - channel_option::Intensity - Create a channel named "intensities" with the intensity of the return for each point
+ * - channel_option::Intensity - Create a channel named "intensity" with the intensity of the return for each point
  * - channel_option::Index - Create a channel named "index" containing the index from the original array for each point
  * - channel_option::Distance - Create a channel named "distances" containing the distance from the laser to each point
  * - channel_option::Timestamp - Create a channel named "stamps" containing the specific timestamp at which each point was measured
+ * - channel_option::Viewpoint - Create the channels "vp_x", "vp_y" and "vp_z" containing the position of the laser when each point was measured
  */
 
 class LaserProjection
@@ -107,10 +108,11 @@ public:
    * \param range_cutoff An additional range cutoff which can be
    *   applied to discard everything above it.
    *   Defaults to -1.0, which means the laser scan max range.
-   * \param channel_option An OR'd set of channels to include.
+   * \param channel_options An OR'd set of channels to include.
    *   Options include: channel_option::Default,
    *   channel_option::Intensity, channel_option::Index,
-   *   channel_option::Distance, channel_option::Timestamp.
+   *   channel_option::Distance, channel_option::Timestamp,
+   *   channel_option::Viewpoint.
    * \throws std::invalid_argument if the scan has more than one ray
    *   and a non-finite angle_increment.
    */
@@ -141,10 +143,11 @@ public:
    * \param range_cutoff An additional range cutoff which can be
    *   applied to discard everything above it.
    *   Defaults to -1.0, which means the laser scan max range.
-   * \param channel_option An OR'd set of channels to include.
+   * \param channel_options An OR'd set of channels to include.
    *   Options include: channel_option::Default,
    *   channel_option::Intensity, channel_option::Index,
-   *   channel_option::Distance, channel_option::Timestamp.
+   *   channel_option::Distance, channel_option::Timestamp,
+   *   channel_option::Viewpoint.
    *
    * If the scan's time_increment is not finite, all rays are projected
    * using the transform at the scan stamp.
