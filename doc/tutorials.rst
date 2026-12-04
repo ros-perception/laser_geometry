@@ -261,7 +261,7 @@ and the transform of the robot in ``odom``, often from the odometry: see the ima
 4. Project a scan in Python
 ---------------------------
 
-Python only has ``projectLaser()``. Save this as ``laser_tutorial/laser_tutorial/scan_to_cloud.py``:
+Save this as ``laser_tutorial/laser_tutorial/scan_to_cloud.py``:
 
 .. code-block:: python
 
