@@ -11,10 +11,11 @@ It is a library, with a C++ and a Python class ``LaserProjection``: it has no no
 ``LaserProjection`` has two functions:
 
 * ``projectLaser()`` is fast and simple: the cloud is in the frame of the laser.
-  It is in C++ and in Python.
 * ``transformLaserScanToPointCloud()`` puts the cloud in another frame, with tf2,
   and corrects the motion of the laser during the scan.
-  Use it for moving robots and tilting lasers. It is only in C++.
+  Use it for moving robots and tilting lasers.
+
+Both are in C++ and in Python.
 
 Follow :doc:`tutorials` to write a node with each one.
 
@@ -114,7 +115,7 @@ In this simulation, a robot drives at 1 m/s and turns at 2 rad/s in a 6 x 4 m ro
 
 So:
 
-* Both transforms must be in the ``tf2::BufferCore`` when you call it: it doesn't wait.
+* Both transforms must be in the buffer when you call it, a ``tf2::BufferCore`` in C++ or a ``tf2_ros.Buffer`` in Python: it doesn't wait.
   If a transform is missing, it throws a ``tf2::TransformException``, like ``tf2::ExtrapolationException`` when the transform at the last ray is not there yet.
   :doc:`tutorials` shows how to wait for it.
 * The target frame must be a fixed frame, like ``odom`` or ``map``: in the frame of the robot, the motion of the robot is not visible.
@@ -133,6 +134,16 @@ So:
    sensor_msgs::msg::PointCloud2 cloud;
    // buffer is a tf2_ros::Buffer, filled by a tf2_ros::TransformListener
    projector.transformLaserScanToPointCloud("odom", scan, cloud, buffer);
+
+.. code-block:: python
+
+   from laser_geometry import LaserProjection
+
+   projector = LaserProjection()
+   # buffer is a tf2_ros.Buffer, filled by a tf2_ros.TransformListener
+   cloud = projector.transformLaserScanToPointCloud('odom', scan, buffer)
+
+In Python, the missing transforms raise the ``tf2_py`` exceptions, like ``tf2_py.ExtrapolationException``.
 
 4. Errors
 ---------
