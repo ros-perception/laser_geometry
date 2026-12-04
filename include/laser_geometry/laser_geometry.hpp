@@ -43,8 +43,12 @@
 
 namespace laser_geometry
 {
+// These constants are not used by laser_geometry
+[[deprecated("Not used by laser_geometry, it will be removed")]]
 const float LASER_SCAN_INVALID = -1.0;
+[[deprecated("Not used by laser_geometry, it will be removed")]]
 const float LASER_SCAN_MIN_RANGE = -2.0;
+[[deprecated("Not used by laser_geometry, it will be removed")]]
 const float LASER_SCAN_MAX_RANGE = -3.0;
 
 namespace channel_option
