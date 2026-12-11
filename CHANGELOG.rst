@@ -2,6 +2,17 @@
 Changelog for package laser_geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Add rosdoc2 documentation (`#130 <https://github.com/ros-perception/laser_geometry/issues/130>`_)
+* Ignore intensities that don't match the number of ranges (`#126 <https://github.com/ros-perception/laser_geometry/issues/126>`_)
+* Handle non-finite time_increment in transformLaserScanToPointCloud (`#124 <https://github.com/ros-perception/laser_geometry/issues/124>`_)
+* Clamp range_cutoff to range_max in C++ (`#127 <https://github.com/ros-perception/laser_geometry/issues/127>`_)
+* Recompute cached angles when angle_increment changes (`#125 <https://github.com/ros-perception/laser_geometry/issues/125>`_)
+* Fix division by zero and NaN coordinates for single-ray scans (`#73 <https://github.com/ros-perception/laser_geometry/issues/73>`_) (`#123 <https://github.com/ros-perception/laser_geometry/issues/123>`_)
+  Co-authored-by: Alejandro Hernandez Cordero <ahcorde@gmail.com>
+* Contributors: Alejandro Hernández Cordero, Paneendra Kumar
+
 3.0.2 (2026-10-22)
 ------------------
 * Missing deps in package.xml (`#121 <https://github.com/ros-perception/laser_geometry/issues/121>`_)
