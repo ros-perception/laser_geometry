@@ -2,8 +2,8 @@
 Changelog for package laser_geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+3.0.3 (2026-12-11)
+------------------
 * Add rosdoc2 documentation (`#130 <https://github.com/ros-perception/laser_geometry/issues/130>`_)
 * Ignore intensities that don't match the number of ranges (`#126 <https://github.com/ros-perception/laser_geometry/issues/126>`_)
 * Handle non-finite time_increment in transformLaserScanToPointCloud (`#124 <https://github.com/ros-perception/laser_geometry/issues/124>`_)

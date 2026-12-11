@@ -4,7 +4,7 @@
   schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="2">
   <name>laser_geometry</name>
-  <version>3.0.2</version>
+  <version>3.0.3</version>
   <description>Converts a sensor_msgs/LaserScan into a sensor_msgs/PointCloud2, accounting for the skew of moving robots or tilting laser scanners.</description>
 
   <maintainer email="dharini@openrobotics.org">Dharini Dutia</maintainer>
