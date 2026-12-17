@@ -152,6 +152,25 @@ def test_project_laser():
             i += 1
 
 
+def test_project_laser_infinite_range_at_zero_angle():
+    scan = LaserScan()
+    scan.angle_min = 0.0
+    scan.angle_max = 0.5
+    scan.angle_increment = 0.5
+    scan.range_min = 0.1
+    scan.range_max = 10.0
+    scan.ranges = [float('inf'), 2.0]
+
+    with np.errstate(invalid='raise'):
+        cloud = LaserProjection().projectLaser(scan)
+
+    points = list(pc2.read_points(cloud, field_names=('x', 'y', 'index')))
+    assert len(points) == 1
+    assert points[0][0] == pytest.approx(2.0 * np.cos(0.5))
+    assert points[0][1] == pytest.approx(2.0 * np.sin(0.5))
+    assert points[0][2] == 1
+
+
 def test_project_laser_range_cutoff_above_range_max():
     projector = LaserProjection()
     scan = LaserScan()

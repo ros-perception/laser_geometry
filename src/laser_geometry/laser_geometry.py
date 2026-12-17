@@ -115,8 +115,6 @@ class LaserProjection:
             raise ValueError(
                 'LaserScan with multiple rays has a non-finite angle_increment')
 
-        ranges = np.array(scan_in.ranges)
-
         if (self.__cos_sin_map.shape[1] != N or
                 self.__angle_min != scan_in.angle_min or
                 self.__angle_max != scan_in.angle_max or
@@ -134,6 +132,10 @@ class LaserProjection:
             angles = scan_in.angle_min + np.arange(N) * angle_increment
             self.__cos_sin_map = np.array([np.cos(angles), np.sin(angles)])
 
+        # Avoid inf * 0 for missing returns on an axis. The range filter below
+        # uses the original scan, so these placeholders never become points.
+        ranges = np.array(scan_in.ranges)
+        ranges[~np.isfinite(ranges)] = 0.0
         output = ranges * self.__cos_sin_map
 
         # Set the output cloud accordingly
