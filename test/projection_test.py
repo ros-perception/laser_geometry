@@ -29,6 +29,7 @@
 
 from itertools import product
 
+from geometry_msgs.msg import TransformStamped
 from laser_geometry import LaserProjection
 import numpy as np
 import pytest
@@ -37,6 +38,8 @@ import rclpy.duration
 import rclpy.time
 from sensor_msgs.msg import LaserScan
 import sensor_msgs_py.point_cloud2 as pc2
+import tf2_py as tf2
+import tf2_ros
 
 PROJECTION_TEST_RANGE_MIN = 0.23
 PROJECTION_TEST_RANGE_MAX = 40.00
@@ -287,3 +290,110 @@ def test_project_laser_angle_increment_change():
 
 if __name__ == '__main__':
     pytest.main()
+
+
+def make_buffer(poses):
+    """Build a tf2_ros.Buffer from odom to laser with (seconds, x, yaw) poses."""
+    buffer = tf2_ros.Buffer()
+    for seconds, x, yaw in poses:
+        transform = TransformStamped()
+        transform.header.frame_id = 'odom'
+        transform.header.stamp = rclpy.time.Time(seconds=seconds).to_msg()
+        transform.child_frame_id = 'laser'
+        transform.transform.translation.x = x
+        transform.transform.rotation.z = np.sin(yaw / 2.0)
+        transform.transform.rotation.w = np.cos(yaw / 2.0)
+        buffer.set_transform(transform, 'test')
+    return buffer
+
+
+def make_moving_scan(time_increment):
+    scan = LaserScan()
+    scan.header.frame_id = 'laser'
+    scan.header.stamp = rclpy.time.Time(seconds=10).to_msg()
+    scan.angle_min = 0.0
+    scan.angle_increment = np.pi / 2.0
+    scan.angle_max = np.pi
+    scan.time_increment = time_increment
+    scan.range_min = 0.1
+    scan.range_max = 10.0
+    scan.ranges = [1.0, 1.0, 1.0]
+    return scan
+
+
+def test_transform_laser_scan_to_point_cloud_translation():
+    projector = LaserProjection()
+    # The laser moves from x = 0 to x = 1 during the scan
+    buffer = make_buffer([(10, 0.0, 0.0), (11, 1.0, 0.0)])
+    cloud_out = projector.transformLaserScanToPointCloud(
+        'odom', make_moving_scan(0.5), buffer,
+        channel_options=LaserProjection.ChannelOption.VIEWPOINT)
+
+    assert cloud_out.header.frame_id == 'odom'
+    assert cloud_out.header.stamp == make_moving_scan(0.5).header.stamp
+    # The index field is used internally, but not requested
+    assert [f.name for f in cloud_out.fields] == ['x', 'y', 'z', 'vp_x', 'vp_y', 'vp_z']
+    points = list(pc2.read_points(cloud_out))
+    expected = [(1.0, 0.0, 0.0), (0.5, 1.0, 0.5), (0.0, 0.0, 1.0)]
+    assert len(points) == len(expected)
+    for point, (x, y, vp_x) in zip(points, expected):
+        assert point['x'] == pytest.approx(x, abs=1e-5)
+        assert point['y'] == pytest.approx(y, abs=1e-5)
+        assert point['z'] == pytest.approx(0.0, abs=1e-5)
+        assert point['vp_x'] == pytest.approx(vp_x, abs=1e-5)
+
+
+def test_transform_laser_scan_to_point_cloud_rotation():
+    projector = LaserProjection()
+    # The laser turns from 0 to 90 degrees during the scan
+    buffer = make_buffer([(10, 0.0, 0.0), (11, 0.0, np.pi / 2.0)])
+    cloud_out = projector.transformLaserScanToPointCloud(
+        'odom', make_moving_scan(0.5), buffer)
+
+    assert [f.name for f in cloud_out.fields] == ['x', 'y', 'z', 'index']
+    points = list(pc2.read_points(cloud_out))
+    # Each ray is turned by the yaw at its time: 0, 45 and 90 degrees
+    angles = [0.0, np.pi / 2.0 + np.pi / 4.0, np.pi + np.pi / 2.0]
+    for i, (point, angle) in enumerate(zip(points, angles)):
+        assert point['index'] == i
+        assert point['x'] == pytest.approx(np.cos(angle), abs=1e-5)
+        assert point['y'] == pytest.approx(np.sin(angle), abs=1e-5)
+
+
+def test_transform_laser_scan_to_point_cloud_negative_time_increment():
+    projector = LaserProjection()
+    buffer = make_buffer([(9, -1.0, 0.0), (10, 0.0, 0.0)])
+    cloud_out = projector.transformLaserScanToPointCloud(
+        'odom', make_moving_scan(-0.5), buffer)
+
+    points = list(pc2.read_points(cloud_out, field_names=('x',)))
+    assert [p[0] for p in points] == pytest.approx([1.0, -0.5, -2.0], abs=1e-5)
+
+
+def test_transform_laser_scan_to_point_cloud_non_finite_time_increment():
+    projector = LaserProjection()
+    # Only the transform at the stamp is used
+    buffer = make_buffer([(10, 2.0, 0.0)])
+    cloud_out = projector.transformLaserScanToPointCloud(
+        'odom', make_moving_scan(float('nan')), buffer)
+
+    points = list(pc2.read_points(cloud_out, field_names=('x',)))
+    assert [p[0] for p in points] == pytest.approx([3.0, 2.0, 1.0], abs=1e-5)
+
+
+def test_transform_laser_scan_to_point_cloud_missing_transform():
+    projector = LaserProjection()
+    # The transform at the last ray is not available yet
+    buffer = make_buffer([(10, 0.0, 0.0), (10.5, 0.5, 0.0)])
+    with pytest.raises(tf2.ExtrapolationException):
+        projector.transformLaserScanToPointCloud(
+            'odom', make_moving_scan(0.5), buffer)
+
+
+def test_transform_laser_scan_to_point_cloud_empty_scan_without_transform():
+    projector = LaserProjection()
+    scan = make_moving_scan(0.5)
+    scan.ranges = []
+    cloud_out = projector.transformLaserScanToPointCloud('odom', scan, tf2_ros.Buffer())
+    assert cloud_out.width == 0
+    assert cloud_out.header.frame_id == 'odom'
