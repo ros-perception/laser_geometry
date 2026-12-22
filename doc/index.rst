@@ -144,5 +144,4 @@ So:
 5. Known issues
 ---------------
 
-* The documentation of ``LaserProjection`` in the code names the field ``intensities``: the field is ``intensity``.
 * The constants ``LASER_SCAN_INVALID``, ``LASER_SCAN_MIN_RANGE`` and ``LASER_SCAN_MAX_RANGE`` are not used.

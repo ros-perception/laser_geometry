@@ -51,16 +51,19 @@ class LaserProjection:
     pre-filter your laser scan message to meet the requirement that all
     ranges are between min and max_range.
 
-    The generate PointClouds have a number of channels which can be enabled
-    through the use of ChannelOption.
-    - ChannelOption.INTENSITY - Create a channel named "intensities" with the
-    intensity of the return for each point.
-    - ChannelOption.INDEX     - Create a channel named "index" containing the
-    index from the original array for each point.
-    - ChannelOption.DISTANCE  - Create a channel named "distances" containing
-    the distance from the laser to each point.
+    The generated PointClouds have a number of channels which can be enabled
+    through the use of ChannelOption:
+
+    - ChannelOption.INTENSITY - Create a channel named "intensity" with the
+      intensity of the return for each point.
+    - ChannelOption.INDEX - Create a channel named "index" containing the
+      index from the original array for each point.
+    - ChannelOption.DISTANCE - Create a channel named "distances" containing
+      the distance from the laser to each point.
     - ChannelOption.TIMESTAMP - Create a channel named "stamps" containing the
-    specific timestamp at which each point was measured.
+      specific timestamp at which each point was measured.
+    - ChannelOption.VIEWPOINT - Create the channels "vp_x", "vp_y" and "vp_z"
+      containing the position of the laser, always 0.
     """
 
     LASER_SCAN_INVALID = -1.0
@@ -69,7 +72,7 @@ class LaserProjection:
 
     class ChannelOption:
         NONE = 0x00  # Enable no channels
-        INTENSITY = 0x01  # Enable "intensities" channel
+        INTENSITY = 0x01  # Enable "intensity" channel
         INDEX = 0x02  # Enable "index"       channel
         DISTANCE = 0x04  # Enable "distances"   channel
         TIMESTAMP = 0x08  # Enable "stamps"      channel
@@ -87,22 +90,21 @@ class LaserProjection:
             self, scan_in,
             range_cutoff=-1.0, channel_options=ChannelOption.DEFAULT):
         """
-        Project a sensor_msgs::LaserScan into a sensor_msgs::PointCloud2.
+        Project a sensor_msgs/LaserScan into a sensor_msgs/PointCloud2.
 
         Project a single laser scan from a linear array into a 3D
         point cloud. The generated cloud will be in the same frame
         as the original laser scan.
 
-        Keyword Arguments.
-
-        scan_in -- The input laser scan.
-        range_cutoff -- An additional range cutoff which can be
+        :param scan_in: The input laser scan.
+        :param range_cutoff: An additional range cutoff which can be
             applied which is more limiting than max_range in the scan
-            (default -1.0).
-        channel_options -- An OR'd set of channels to include.
-
-        Raises ValueError if the scan has more than one ray and a
-        non-finite angle_increment.
+            (default -1.0, which means max_range).
+        :param channel_options: An OR'd set of ChannelOption to include
+            (default ChannelOption.DEFAULT).
+        :return: The point cloud.
+        :raises ValueError: If the scan has more than one ray and a
+            non-finite angle_increment.
         """
         return self.__projectLaser(scan_in, range_cutoff, channel_options)
 
