@@ -70,6 +70,7 @@ class LaserProjection:
       containing the position of the laser, always 0.
     """
 
+    # Deprecated: these constants are not used, they will be removed
     LASER_SCAN_INVALID = -1.0
     LASER_SCAN_MIN_RANGE = -2.0
     LASER_SCAN_MAX_RANGE = -3.0

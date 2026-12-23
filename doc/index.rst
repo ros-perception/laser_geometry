@@ -155,4 +155,4 @@ In Python, the missing transforms raise the ``tf2_py`` exceptions, like ``tf2_py
 5. Known issues
 ---------------
 
-* The constants ``LASER_SCAN_INVALID``, ``LASER_SCAN_MIN_RANGE`` and ``LASER_SCAN_MAX_RANGE`` are not used.
+* The constants ``LASER_SCAN_INVALID``, ``LASER_SCAN_MIN_RANGE`` and ``LASER_SCAN_MAX_RANGE`` are not used, and deprecated: don't use them.
