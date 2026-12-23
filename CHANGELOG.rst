@@ -2,6 +2,24 @@
 Changelog for package laser_geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Deprecate the unused LASER_SCAN\_* constants (`#132 <https://github.com/ros-perception/laser_geometry/issues/132>`_)
+  LASER_SCAN_INVALID, LASER_SCAN_MIN_RANGE and LASER_SCAN_MAX_RANGE are
+  not used anywhere in laser_geometry.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Add transformLaserScanToPointCloud to the Python LaserProjection (`#133 <https://github.com/ros-perception/laser_geometry/issues/133>`_)
+  Port the C++ function: transform the scan into a target frame with a
+  tf2_ros.Buffer, interpolating the transforms at the first and last rays
+  to correct the motion of the laser.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Fix the API documentation of LaserProjection (`#131 <https://github.com/ros-perception/laser_geometry/issues/131>`_)
+  Name the intensity field and the channel_options argument correctly,
+  document the viewpoint channel, and fix the Python docstrings, which
+  broke the rosdoc2 build.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Contributors: Alejandro Hernández Cordero
+
 3.0.3 (2026-12-11)
 ------------------
 * Add rosdoc2 documentation (`#130 <https://github.com/ros-perception/laser_geometry/issues/130>`_)
