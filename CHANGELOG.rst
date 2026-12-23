@@ -2,8 +2,8 @@
 Changelog for package laser_geometry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+3.1.0 (2026-12-23)
+------------------
 * Deprecate the unused LASER_SCAN\_* constants (`#132 <https://github.com/ros-perception/laser_geometry/issues/132>`_)
   LASER_SCAN_INVALID, LASER_SCAN_MIN_RANGE and LASER_SCAN_MAX_RANGE are
   not used anywhere in laser_geometry.
