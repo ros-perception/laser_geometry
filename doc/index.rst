@@ -39,9 +39,9 @@ Follow :doc:`tutorials` to write a node with each one.
 * its angle is ``θ = angle_min + i * angle_increment``,
 * the point is ``(r cos θ, r sin θ, 0)``, where ``r`` is the range of the ray.
 
-A ray becomes a point only if ``range_min <= r < range_cutoff``.
+A ray becomes a point only if ``range_min <= r <= range_cutoff`` and ``r`` is finite.
 ``range_cutoff`` is ``range_max`` of the scan, or a smaller value that you give.
-So NaN, infinite and negative ranges, and ranges equal to ``range_max``, are not in the cloud.
+So NaN, infinite and negative ranges are not in the cloud, while ranges equal to ``range_max`` are kept.
 
 The cloud has the header of the scan, ``height`` 1, and one point for each valid ray: ``width`` is the number of valid rays.
 To know which ray made a point, use the ``index`` field.
